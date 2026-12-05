@@ -48,7 +48,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 @media(max-width:900px){.map .list{display:flex;overflow-x:auto;gap:6px;scroll-snap-type:x mandatory}.map .list a{flex:none;scroll-snap-align:start;border:1px solid var(--line)}.map h3{display:none}.map .rev{border:0;margin:6px 0 0;padding:0}}
 </style>
 <main class="wrap">
-<nav class="map" aria-label="Mapa do curso"><div class="list" id="map"></div><div class="rev"><a href="#cronograma" id="planlink"><span class="stamp">▦</span>Cronograma de 30 dias</a><a href="#revisao" id="revlink"><span class="stamp">↻</span>Revisão diária</a></div></nav>
+<nav class="map" aria-label="Mapa do curso"><div class="list" id="map"></div><div class="rev"><a href="#metodo" id="methlink"><span class="stamp">★</span>Método dos poliglotas</a><a href="#cronograma" id="planlink"><span class="stamp">▦</span>Cronograma de 30 dias</a><a href="#revisao" id="revlink"><span class="stamp">↻</span>Cartões do dia</a></div></nav>
 
 <style>
 .view{min-height:60vh}
@@ -134,6 +134,21 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 .timer{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
 .clock{font-size:clamp(44px,7vw,64px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:var(--ink)}
 .todaybox{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.ln{grid-template-columns:auto minmax(0,1fr) auto!important}
+.add{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--paper);font-weight:700;font-size:20px;color:var(--blue)}
+.add.on{background:var(--okbg);color:var(--ok);border-color:var(--ok)}
+.ln.now .bub{border-color:var(--coral);box-shadow:0 0 0 3px rgba(255,90,60,.2)}
+.shd{margin-top:12px;font-weight:600;color:var(--coral);min-height:1.6em}
+.rt{display:flex;flex-direction:column;gap:12px}.rt .pr input{width:100%;font-size:17px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--paper);margin-top:8px}
+.meth{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.meth div{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.meth b{display:block;font-size:19px;margin-bottom:2px}.meth .by{color:var(--coral);font-size:14px;font-weight:600}.meth p{margin:8px 0 0;font-size:15px}
+.meth .use{color:var(--mute);font-size:14px;margin-top:8px}
+.res-list{display:flex;flex-direction:column;gap:8px;padding:0;margin:0;list-style:none}.res-list a{color:var(--blue);font-weight:600}
+.deckf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px}.deckf input{font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);min-height:44px}
+@media(max-width:600px){.deckf{grid-template-columns:minmax(0,1fr)}}
+.dl{display:flex;flex-direction:column;gap:6px;margin-top:12px}.dl div{display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}.dl small{color:var(--mute)}
+.stats{display:flex;flex-wrap:wrap;gap:10px 24px;margin:6px 0 14px}.stats b{font-size:28px;display:block;line-height:1.1;color:var(--blue)}.stats span{font-size:14px;color:var(--mute)}
 .note{background:var(--blue2);border-radius:12px;padding:12px 14px;font-size:15px;margin-bottom:14px}
 </style>
 
@@ -272,7 +287,7 @@ function drawTop(){const n=Object.keys(S.done).length,p=Math.round(n/L.length*10
   $('#pgtxt').textContent=`${n} de ${L.length} lições · ${S.days.length} ${S.days.length===1?'dia':'dias'} de estudo`;
   document.querySelectorAll('.chip[data-r]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.r===S.rate)))}
 function drawMap(cur){$('#map').innerHTML=C.map(m=>`<h3>${esc(m.m)}</h3>`+m.l.map(l=>`<a href="#licao-${l.id}" class="${S.done[l.id]!=null?'done':''} ${cur===l.id?'on':''}"><span class="stamp">${S.done[l.id]!=null?'✓':l.id}</span>${esc(l.t)}</a>`).join('')).join('');
-  $('#revlink').classList.toggle('on',cur==='rev');$('#planlink').classList.toggle('on',cur==='plan');const on=$('#map .on');if(on&&innerWidth<900)on.scrollIntoView({block:'nearest',inline:'center'})}
+  $('#revlink').classList.toggle('on',cur==='rev');$('#planlink').classList.toggle('on',cur==='plan');$('#methlink').classList.toggle('on',cur==='meth');const on=$('#map .on');if(on&&innerWidth<900)on.scrollIntoView({block:'nearest',inline:'center'})}
 
 /* ---------- telas ---------- */
 function home(){drawMap(null);const n=Object.keys(S.done).length,next=L.find(l=>S.done[l.id]==null)||L[0];
@@ -280,18 +295,19 @@ function home(){drawMap(null);const n=Object.keys(S.done).length,next=L.find(l=>
   <p class="goal">12 lições em 4 módulos: conversa do dia a dia, viagens, trabalho e inglês acadêmico e para provas. Cada lição tem vocabulário com áudio, uma explicação em português, um diálogo e exercícios que corrigem na hora.</p>
   <div class="row"><a class="btn main" style="display:inline-flex;align-items:center;text-decoration:none" href="#licao-${next.id}">${n?'Continuar':'Começar'}: lição ${next.id} · ${esc(next.t)}</a>${n?'<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit" href="#revisao">Fazer a revisão</a>':''}</div></div>
   <div class="card"><div class="todaybox"><h3 style="margin:0">Cronograma: dia ${curDay()+1} de 30</h3><a class="btn main" style="display:inline-flex;align-items:center;text-decoration:none" href="#cronograma">Ver as tarefas de hoje</a></div><p class="small" style="margin:10px 0 0">${esc(PLAN[curDay()].label)} · ${PLAN[curDay()].tasks.map(t=>esc(t.t)).join(' · ')}</p></div>
-  <div class="card"><h3>Como estudar</h3><div class="steps"><div><b>20 a 30 min por dia</b><span>Constância vale mais que horas seguidas no fim de semana.</span></div><div><b>Uma lição a cada 2 dias</b><span>No dia seguinte, refaça os exercícios e ouça o diálogo de novo.</span></div><div><b>Revisão diária</b><span>Os cartões trazem de volta as palavras que você ainda erra.</span></div><div><b>Fale em voz alta</b><span>Ouça cada frase e repita imitando o som. Use o modo “Devagar”.</span></div></div>
+  <div class="card"><h3>Como estudar</h3><p style="margin:-4px 0 12px">O curso segue o <a href="#metodo" style="color:var(--blue);font-weight:600">método dos poliglotas</a>: repetição espaçada, muito input, shadowing, tradução reversa e fala desde o primeiro dia.</p><div class="steps"><div><b>20 a 30 min por dia</b><span>Constância vale mais que horas seguidas no fim de semana.</span></div><div><b>Uma lição a cada 2 dias</b><span>No dia seguinte, refaça os exercícios e ouça o diálogo de novo.</span></div><div><b>Cartões do dia</b><span>A repetição espaçada traz cada palavra de volta no momento certo.</span></div><div><b>Fale em voz alta</b><span>Ouça cada frase e repita imitando o som. Use o modo “Devagar”.</span></div></div>
   ${tts?'':'<p class="small" style="margin-top:14px">Seu navegador não oferece leitura em voz alta, então os botões de áudio e os ditados ficam indisponíveis.</p>'}</div>`}
 
 function lesson(id){const l=L[id-1];drawMap(id);mark();
   $('#view').innerHTML=`<div class="card"><p class="kick">${esc(l.mod)} · Lição ${l.id}</p><h2>${esc(l.t)}</h2><p class="goal">${esc(l.goal)}</p></div>
   <div class="card" id="voc"><h3><span class="num">1</span>Vocabulário</h3><p class="small" style="margin-top:-6px">Clique em cada palavra para ouvir e repita em voz alta.</p><div class="voc">${l.v.map(([e,p])=>`<button class="w" data-say="${esc(e)}"><span class="spk">${SPK}</span><span><b>${esc(e)}</b><small>${esc(p)}</small></span></button>`).join('')}</div></div>
   <div class="card" id="gram"><h3><span class="num">2</span>Gramática</h3><div class="gram">${l.g}</div></div>
-  <div class="card" id="dcard"><h3><span class="num">3</span>${/^[A-Z]$/.test(l.d[0][0])?'Diálogo':'Texto modelo'}</h3><div class="dlg">${l.d.map(([w,e,p])=>`<div class="ln"><span class="who">${esc(w)}</span><button class="bub" data-say="${esc(e)}"><span class="spk">${SPK}</span><span>${esc(e)}<i>${esc(p)}</i></span></button></div>`).join('')}</div>
-  <div class="row"><button class="btn main" id="playall">Ouvir tudo</button><button class="btn" id="trtog">Esconder tradução</button></div></div>
+  <div class="card" id="dcard"><h3><span class="num">3</span>${/^[A-Z]$/.test(l.d[0][0])?'Diálogo':'Texto modelo'}</h3><div class="dlg">${l.d.map(([w,e,p])=>`<div class="ln"><span class="who">${esc(w)}</span><button class="bub" data-say="${esc(e)}"><span class="spk">${SPK}</span><span>${esc(e)}<i>${esc(p)}</i></span></button><button class="add${inDeck(e)?' on':''}" data-add="${esc(e)}" data-pt="${esc(p)}" title="Adicionar ao meu baralho" aria-label="Adicionar ao meu baralho">${inDeck(e)?'✓':'+'}</button></div>`).join('')}</div><div class="shd" id="shd"></div>
+  <div class="row"><button class="btn main" id="playall">Ouvir tudo</button><button class="btn main" id="shadow">Shadowing</button><button class="btn" id="revtr">Tradução reversa</button><button class="btn" id="trtog">Esconder tradução</button></div><p class="small" style="margin:10px 0 0">Toque em <b>+</b> para guardar uma frase no seu baralho de cartões.</p></div>
   <div class="card" id="falar"><h3><span class="num">4</span>Pratique a fala</h3>${speakHTML(l)}</div>
   <div class="card ex" id="excard"><h3><span class="num">5</span>Exercícios</h3><div id="ex"></div></div>`;
   $('#playall').onclick=()=>sayAll(l.d.map(d=>d[1]));
+  $('#shadow').onclick=()=>shadowing(l);$('#revtr').onclick=()=>reverseTr(l);
   $('#trtog').onclick=e=>{const h=$('#dcard').classList.toggle('hide-tr');e.target.textContent=h?'Mostrar tradução':'Esconder tradução'};
   runEx(l)}
 $('#view').addEventListener('click',e=>{const m=e.target.closest('[data-mic]');if(m)return listen(m.closest('.pr'),m);const b=e.target.closest('[data-say]');if(b)say(b.dataset.say)});
@@ -325,44 +341,105 @@ function runEx(l){let i=0,score=0;const xs=tts?l.x:l.x.filter(x=>x[0]!=='dit');
     $('#redo').onclick=()=>runEx(l)}
   show()}
 
+/* ---------- baralho pessoal ---------- */
+S.deck=S.deck||[];S.srs=S.srs||{};
+const inDeck=e=>S.deck.some(d=>d.en===e);
+$('#view').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;e.stopPropagation();const en=b.dataset.add;
+  if(inDeck(en)){S.deck=S.deck.filter(d=>d.en!==en);b.classList.remove('on');b.textContent='+'}else{S.deck.push({en,pt:b.dataset.pt});b.classList.add('on');b.textContent='✓'}save()},true);
+
+/* ---------- shadowing ---------- */
+let shadowRun=0;
+function shadowing(l){const run=++shadowRun,btn=$('#shadow'),info=$('#shd'),lines=[...document.querySelectorAll('#dcard .ln')];
+  if(!tts){info.textContent='Seu navegador não tem leitura em voz alta.';return}
+  if(btn.dataset.on){shadowRun++;speechSynthesis.cancel();btn.dataset.on='';btn.textContent='Shadowing';info.textContent='';lines.forEach(x=>x.classList.remove('now'));return}
+  btn.dataset.on='1';btn.textContent='Parar';let i=0,pass=0;
+  const step=()=>{if(run!==shadowRun)return;if(i>=l.d.length){btn.dataset.on='';btn.textContent='Shadowing';info.textContent='Terminou! Repita o shadowing 2 ou 3 vezes por dia até falar junto sem tropeçar.';lines.forEach(x=>x.classList.remove('now'));return}
+    lines.forEach((x,k)=>x.classList.toggle('now',k===i));const t=l.d[i][1];
+    info.textContent=pass===0?'Ouça e fale junto, imitando ritmo e entonação…':'Agora repita junto de novo…';
+    const u=new SpeechSynthesisUtterance(t);u.lang='en-US';if(voice)u.voice=voice;u.rate=S.rate;
+    u.onend=()=>{if(run!==shadowRun)return;info.textContent='Sua vez: repita a frase sozinho.';
+      setTimeout(()=>{if(pass===0){pass=1}else{pass=0;i++}step()},Math.max(1800,t.split(' ').length*520/S.rate))};
+    speechSynthesis.cancel();speechSynthesis.speak(u)};
+  step()}
+
+/* ---------- tradução reversa ---------- */
+function reverseTr(l){const c=$('#dcard');
+  c.querySelector('.dlg').outerHTML=`<div class="rt dlg">${l.d.map(([w,e,p])=>`<div class="pr" data-t="${esc(e)}"><b style="font-weight:500">${esc(p)}</b><input placeholder="Escreva em inglês" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Tradução para o inglês"><div class="row" style="margin-top:8px"><button class="mini" data-chk>Conferir</button></div><div class="res"></div></div>`).join('')}</div>`;
+  if(tts)speechSynthesis.cancel();shadowRun++;['#shadow','#trtog','#playall'].forEach(x=>$(x).hidden=true);$('#shd').textContent='';$('#revtr').textContent='Voltar ao diálogo';$('#revtr').onclick=()=>lesson(l.id);
+  c.querySelectorAll('[data-chk]').forEach(b=>b.onclick=()=>{const box=b.closest('.pr'),t=box.dataset.t,v=box.querySelector('input').value;if(!v.trim())return;
+    const g=grade(t,[v]),tot=g.shown.length;
+    box.querySelector('.res').innerHTML=g.shown.map((w,k)=>`<span class="wd ${g.ok[k]?'y':'n'}">${esc(w)}</span>`).join('')+`<span class="msg"><b>${g.sc}/${tot}</b> · Original: ${esc(t)} <button class="mini" data-say="${esc(t)}">${SPK}Ouvir</button></span>`});
+  c.querySelectorAll('.rt input').forEach(inp=>inp.onkeydown=e=>{if(e.key==='Enter')inp.closest('.pr').querySelector('[data-chk]').click()})}
+
+/* ---------- cartões com repetição espaçada ---------- */
+const IV=[1,2,4,8,16,32,60];
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function allCards(){const src=L.filter(l=>S.done[l.id]!=null||(S.plan&&Object.keys(S.plan).length&&PLAN.some((d,k)=>d.l===l.id&&(S.plan[k]||[]).length)));
+  const base=(src.length?src:[L[0]]).flatMap(l=>l.v.map(v=>({k:v[0],en:v[0],pt:v[1]})));return base.concat(S.deck.map(d=>({k:'d:'+d.en,en:d.en,pt:d.pt})))}
+function dueCards(){const t=today(),all=allCards(),due=all.filter(c=>S.srs[c.k]&&S.srs[c.k].due<=t),fresh=all.filter(c=>!S.srs[c.k]);
+  const newToday=Object.values(S.srs).filter(x=>x.first===t).length;return{due,fresh:fresh.slice(0,Math.max(0,10-newToday)),all}}
 function review(){drawMap('rev');mark();
-  const src=L.filter(l=>S.done[l.id]!=null);const pool=(src.length?src:[L[0]]).flatMap(l=>l.v.map(v=>({e:v[0],p:v[1]})));
-  let n=0,hit=0;const TOT=Math.min(12,pool.length);
-  const pick=()=>{const min=Math.min(...pool.map(c=>S.box[c.e]||0));const low=pool.filter(c=>(S.box[c.e]||0)<=min+1);return low[Math.floor(Math.random()*low.length)]};
-  $('#view').innerHTML=`<div class="card"><p class="kick">Revisão diária</p><h2>Cartões de vocabulário</h2><p class="goal">${src.length?`Palavras das ${src.length} ${src.length===1?'lição concluída':'lições concluídas'}.`:'Conclua uma lição para revisar as palavras dela. Por enquanto, as da lição 1.'} Veja a palavra, tente lembrar o significado e vire o cartão.</p></div><div class="card"><div id="rv"></div></div>`;
-  function card(){if(n>=TOT){$('#rv').innerHTML=`<p class="big">${hit}/${TOT}</p><p class="q" style="margin-top:10px">Revisão de hoje feita. As palavras que você errou vão aparecer mais vezes.</p><div class="row"><button class="btn main" id="again">Mais uma rodada</button></div>`;$('#again').onclick=review;return}
-    const c=pick();$('#rv').innerHTML=`<p class="small">Cartão ${n+1} de ${TOT}</p><div class="flash"><button class="fc" id="fc">${esc(c.e)}<small>Toque para ver a tradução</small></button></div><div class="row" id="rb"><button class="btn" id="hear">Ouvir</button></div>`;
-    say(c.e);$('#hear').onclick=()=>say(c.e);
-    $('#fc').onclick=()=>{$('#fc').innerHTML=`${esc(c.e)}<small style="color:var(--ink);font-size:20px">${esc(c.p)}</small>`;
-      $('#rb').innerHTML=`<button class="btn main" id="y">Eu sabia</button><button class="btn" id="no">Não sabia</button>`;
-      $('#y').onclick=()=>{S.box[c.e]=Math.min(5,(S.box[c.e]||0)+1);hit++;n++;save();card()};$('#no').onclick=()=>{S.box[c.e]=0;n++;save();card()}}}
+  const{due,fresh,all}=dueCards();let q=[...due,...fresh].sort(()=>Math.random()-.5),n=0,hit=0;const TOT=q.length;
+  $('#view').innerHTML=`<div class="card"><p class="kick">Repetição espaçada</p><h2>Cartões do dia</h2><p class="goal">Cada cartão volta no momento certo: amanhã se você errar, depois em 2, 4, 8, 16 dias… conforme você acerta. Cartões já conhecidos aparecem em português, para você produzir o inglês.</p>
+  <div class="stats"><div><b>${due.length}</b><span>para revisar hoje</span></div><div><b>${fresh.length}</b><span>novos hoje (máx. 10)</span></div><div><b>${all.length}</b><span>cartões no total</span></div></div></div>
+  <div class="card"><div id="rv"></div></div>
+  <div class="card"><h3>Meu baralho</h3><p class="small" style="margin-top:-6px">Guarde frases que você encontrar em vídeos, séries, artigos ou nas lições. Frases inteiras ensinam mais que palavras soltas.</p>
+  <form class="deckf" id="deckf"><input id="den" placeholder="Frase em inglês" aria-label="Frase em inglês" autocomplete="off"><input id="dpt" placeholder="Tradução" aria-label="Tradução" autocomplete="off"><button class="btn main">Adicionar</button></form>
+  <div class="dl">${S.deck.length?S.deck.map((d,k)=>`<div><span>${esc(d.en)}<br><small>${esc(d.pt)}</small></span><button class="mini" data-del="${k}">Remover</button></div>`).join(''):'<p class="small">Seu baralho ainda está vazio.</p>'}</div></div>`;
+  $('#deckf').onsubmit=e=>{e.preventDefault();const en=$('#den').value.trim(),pt=$('#dpt').value.trim();if(!en)return;if(!inDeck(en))S.deck.push({en,pt});save();review()};
+  $('#view').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const d=S.deck[+b.dataset.del];S.deck.splice(+b.dataset.del,1);delete S.srs['d:'+d.en];save();review()});
+  function card(){if(n>=q.length){$('#rv').innerHTML=TOT?`<p class="big">${hit}/${TOT}</p><p class="q" style="margin-top:10px">Cartões de hoje concluídos. Volte amanhã: os que você errou vão reaparecer.</p>`:'<p class="q">Nenhum cartão para hoje. Volte amanhã ou adicione frases ao seu baralho.</p>';return}
+    const c=q[n],st=S.srs[c.k],rev=st&&st.box>=2;
+    $('#rv').innerHTML=`<p class="small">Cartão ${n+1} de ${q.length}${st?'':' · novo'}</p><div class="flash"><button class="fc" id="fc">${esc(rev?c.pt:c.en)}<small>${rev?'Como se diz em inglês? Fale em voz alta e toque':'Toque para ver a tradução'}</small></button></div><div class="row" id="rb">${rev?'':'<button class="btn" id="hear">Ouvir</button>'}</div>`;
+    if(!rev){say(c.en);$('#hear').onclick=()=>say(c.en)}
+    $('#fc').onclick=()=>{$('#fc').innerHTML=`${esc(c.en)}<small style="color:var(--ink);font-size:20px">${esc(c.pt)}</small>`;if(rev)say(c.en);
+      $('#rb').innerHTML=`<button class="btn" id="r0">Errei</button><button class="btn" id="r1">Difícil</button><button class="btn main" id="r2">Acertei</button>`;
+      const t=today(),set=(box,days)=>{S.srs[c.k]={box,due:addDays(days),first:st?st.first:t};save()};
+      $('#r0').onclick=()=>{set(0,1);q.push(c);n++;card()};
+      $('#r1').onclick=()=>{const b=st?st.box:0;set(b,Math.max(1,Math.ceil(IV[b]/2)));hit++;n++;card()};
+      $('#r2').onclick=()=>{const b=Math.min(IV.length-1,(st?st.box+1:1));set(b,IV[b-1]);hit++;n++;card()}}}
   card()}
 
+/* ---------- método ---------- */
+function method(){drawMap('meth');
+  const M=[["Repetição espaçada","Técnica popularizada por Gabriel Wyner (Fluent Forever) e usada por quase todo poliglota com aplicativos como o Anki","Você revisa cada palavra pouco antes de esquecê-la. Os intervalos crescem: 1, 2, 4, 8, 16 dias…","No site: Cartões do dia, todo dia, 5 minutos."],
+  ["Muito input compreensível","Stephen Krashen (linguista) e Steve Kaufmann, poliglota de mais de 20 línguas","A gente adquire a língua ouvindo e lendo muito conteúdo que entende quase todo. Volume importa mais que perfeição.","No site: 5 a 10 minutos por dia de áudio ou vídeo fácil, com legenda em inglês."],
+  ["Shadowing","Alexander Arguelles, professor e poliglota","Ouvir um áudio e repetir junto, quase ao mesmo tempo, imitando ritmo e entonação. Treina pronúncia e fala ao mesmo tempo.","No site: botão Shadowing em cada diálogo."],
+  ["Tradução reversa","Luca Lampariello, poliglota italiano","Ler a tradução em português e reconstruir a frase em inglês. Depois comparar com o original e notar as diferenças.","No site: botão Tradução reversa em cada diálogo."],
+  ["Falar desde o primeiro dia","Benny Lewis (Fluent in 3 Months)","Não espere estar “pronto”. Fale sozinho, descreva seu dia, converse com nativos cedo, mesmo errando.","No site: Pratique a fala e 1 minuto de fala livre por dia."],
+  ["Frases, não palavras soltas","Comum a vários poliglotas (sentence mining)","Guardar frases inteiras que você encontra em conteúdo real e revisá-las. Elas trazem gramática e vocabulário juntos.","No site: botão + nos diálogos e Meu baralho."]];
+  $('#view').innerHTML=`<div class="card"><p class="kick">Como os poliglotas aprendem</p><h2>Seis hábitos, 30 minutos por dia</h2><p class="goal">Os poliglotas variam nos detalhes, mas repetem os mesmos princípios: muito contato diário com a língua, revisão no tempo certo e fala desde cedo. O cronograma deste curso já distribui tudo isso nos seus 30 minutos.</p><div class="row"><a class="btn main" style="display:inline-flex;align-items:center;text-decoration:none" href="#cronograma">Ver o cronograma</a></div></div>
+  <div class="card"><div class="meth">${M.map(([t,b,d,u])=>`<div><b>${esc(t)}</b><span class="by">${esc(b)}</span><p>${esc(d)}</p><p class="use">${esc(u)}</p></div>`).join('')}</div></div>
+  <div class="card"><h3>Onde encontrar input fácil e gratuito</h3><ul class="res-list">
+  <li><a href="https://www.bbc.co.uk/learningenglish" target="_blank" rel="noopener">BBC Learning English</a> · o programa “6 Minute English” é curto, com transcrição.</li>
+  <li><a href="https://learningenglish.voanews.com" target="_blank" rel="noopener">VOA Learning English</a> · notícias lidas devagar, com texto.</li>
+  <li><a href="https://www.ted.com/talks" target="_blank" rel="noopener">TED Talks</a> · ative a legenda em inglês; bom para o módulo acadêmico.</li>
+  <li>Séries que você já conhece, agora com áudio e legenda em inglês.</li></ul>
+  <p class="small" style="margin-top:12px">Regra de ouro: se você entende menos da metade, está difícil demais. Escolha algo mais fácil e volte a ele mais tarde.</p></div>`}
+
 /* ---------- cronograma ---------- */
-const PLAN=(()=>{const days=[];const rv=n=>({k:'rv',label:'Revisão da semana',tasks:[
-  {t:'Cartões de vocabulário',d:'Faça duas rodadas na Revisão diária.',m:10,go:'#revisao'},
-  {t:'Refaça exercícios da semana',d:`Escolha as lições ${n} e refaça os exercícios em que errou mais.`,m:10,go:'#licao-'+n.split(' ')[0]+'@excard'},
-  {t:'Fale um diálogo inteiro',d:'Escolha seu diálogo favorito da semana e grave-se ou fale em voz alta, frase por frase.',m:5,go:'#licao-'+n.split(' ')[0]+'@falar'},
-  {t:'Escuta livre',d:'Assista 5 minutos de um vídeo curto em inglês com legenda em inglês (YouTube, série, podcast).',m:5}]});
-  let wk=[];
+const IN={t:'Input: ouça inglês real',d:'5 minutos de áudio ou vídeo fácil com legenda em inglês (veja sugestões em Método dos poliglotas).',m:5,go:'#metodo'};
+const CARDS=m=>({t:'Cartões do dia',d:'Repetição espaçada: revise todos os cartões que vencem hoje.',m,go:'#revisao'});
+const PLAN=(()=>{const days=[];let wk=[];
+  const rv=ls=>({k:'rv',label:'Revisão da semana',tasks:[CARDS(8),
+    {t:'Shadowing dos diálogos da semana',d:`Faça o shadowing dos diálogos das lições ${ls.join(', ')}.`,m:10,go:`#licao-${ls[0]}@dcard`},
+    {t:'Fale 2 minutos sem parar',d:'Conte em inglês o que você fez na semana. Não pare para corrigir; só fale.',m:2},
+    {t:'Input longo',d:'Um episódio de 6 Minute English (BBC) ou um vídeo curto, primeiro sem legenda, depois com legenda em inglês.',m:10,go:'#metodo'}]});
   L.forEach(l=>{
     days.push({k:'a',l:l.id,label:`Lição ${l.id} · estudo`,tasks:[
-      ...(l.id>1?[{t:'Revisão rápida',d:'Uma rodada de cartões de vocabulário.',m:5,go:'#revisao'}]:[{t:'Conheça o curso',d:'Leia a página inicial e as dicas de como estudar.',m:5,go:'#inicio'}]),
-      {t:`Vocabulário: ${l.t}`,d:'Ouça cada palavra e repita em voz alta duas vezes.',m:7,go:`#licao-${l.id}@voc`},
-      {t:'Gramática',d:'Leia a explicação e escreva 3 exemplos seus no caderno.',m:8,go:`#licao-${l.id}@gram`},
-      {t:'Diálogo',d:'Ouça duas vezes com tradução; depois esconda a tradução e leia em voz alta.',m:10,go:`#licao-${l.id}@dcard`}]});
-    days.push({k:'b',l:l.id,label:`Lição ${l.id} · prática`,tasks:[
-      {t:'Revisão rápida',d:'Uma rodada de cartões de vocabulário.',m:5,go:'#revisao'},
-      {t:'Pratique a fala',d:'Fale as palavras e frases da lição até ficarem verdes.',m:10,go:`#licao-${l.id}@falar`},
-      {t:'Exercícios',d:'Faça os exercícios da lição. Abaixo de 7 acertos, refaça amanhã na revisão rápida.',m:10,go:`#licao-${l.id}@excard`},
-      {t:'Escreva sobre você',d:`Escreva 3 frases sobre a sua vida usando o tema “${l.t}” e leia em voz alta.`,m:5}]});
-    wk.push(l.id);
-    if(days.length%7===6){const a=wk[0],b=wk[wk.length-1];days.push(rv(a===b?`${a}`:`${a} a ${b}`));wk=[]}});
-  while(days.length<30)days.push({k:'rv',label:'Consolidação',tasks:[
-    {t:'Cartões de vocabulário',d:'Duas rodadas na Revisão diária.',m:10,go:'#revisao'},
+      l.id>1?CARDS(5):{t:'Conheça o método',d:'Leia a página Método dos poliglotas.',m:5,go:'#metodo'},
+      {t:`Vocabulário e gramática: ${l.t}`,d:'Ouça e repita cada palavra; leia a gramática e invente 3 exemplos sobre você.',m:10,go:`#licao-${l.id}@voc`},
+      {t:'Diálogo + shadowing',d:'Ouça o diálogo duas vezes com tradução. Depois faça o shadowing duas vezes. Toque + nas frases que quiser guardar.',m:10,go:`#licao-${l.id}@dcard`},IN]});
+    days.push({k:'b',l:l.id,label:`Lição ${l.id} · prática`,tasks:[CARDS(5),
+      {t:'Tradução reversa',d:'No diálogo, use Tradução reversa: veja o português e escreva o inglês. Compare com o original.',m:8,go:`#licao-${l.id}@dcard`},
+      {t:'Pratique a fala',d:'Fale as palavras e frases da lição até ficarem verdes.',m:7,go:`#licao-${l.id}@falar`},
+      {t:'Exercícios',d:'Faça os exercícios da lição.',m:6,go:`#licao-${l.id}@excard`},
+      {t:'Fale sozinho 1 minuto',d:`Descreva em voz alta algo do seu dia usando o tema “${l.t}”.`,m:4}]});
+    wk.push(l.id);if(days.length%7===6){days.push(rv(wk));wk=[]}});
+  while(days.length<30)days.push({k:'rv',label:'Consolidação',tasks:[CARDS(5),
     {t:'Simulado',d:'Refaça os exercícios das lições 10, 11 e 12 sem olhar a gramática.',m:10,go:'#licao-10@excard'},
-    {t:'Apresente-se em inglês',d:'Fale 1 minuto sobre você: nome, cidade, trabalho, rotina e planos. Use frases do curso.',m:5},
-    {t:'Escuta livre',d:'5 minutos de vídeo ou podcast em inglês.',m:5}]});
+    {t:'Tradução reversa livre',d:'Escolha dois diálogos do curso e reconstrua-os em inglês a partir do português.',m:5,go:'#licao-7@dcard'},
+    {t:'Apresente-se em inglês',d:'Fale 1 minuto sobre você: nome, cidade, trabalho, rotina e planos.',m:5},IN]});
   return days.slice(0,30)})();
 S.plan=S.plan||{};S.ptime=S.ptime||0;
 const dayDone=i=>{const d=S.plan[i]||[];return PLAN[i].tasks.every((_,k)=>d.includes(k))};
@@ -385,7 +462,7 @@ function tick(){const c=$('#clock');if(!c)return;const r=Math.max(0,1800-S.ptime
 let pendingSec=null;
 $('#view').addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a)return;const[h,sec]=a.dataset.go.split('@');pendingSec=sec||null;if(location.hash===h){e.preventDefault();route()}});
 function route(){if(tts)speechSynthesis.cancel();if(rec){try{rec.abort()}catch(e){}rec=null}const h=location.hash.slice(1);const m=h.match(/^licao-(\d+)$/);
-  if(m&&L[+m[1]-1])lesson(+m[1]);else if(h==='revisao')review();else if(h==='cronograma')planView();else home();drawTop();
+  if(m&&L[+m[1]-1])lesson(+m[1]);else if(h==='revisao')review();else if(h==='cronograma')planView();else if(h==='metodo')method();else home();drawTop();
   const sec=pendingSec&&document.getElementById(pendingSec);pendingSec=null;if(sec)setTimeout(()=>sec.scrollIntoView({behavior:'smooth',block:'start'}),50);else if(h)scrollTo({top:0,behavior:'smooth'})}
 addEventListener('hashchange',route);route();
 }
